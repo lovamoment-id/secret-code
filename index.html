@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B0E13">
+<title>Kode Kita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Share+Tech+Mono&family=Manrope:wght@300;400;500;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#0B0E13;
+  --graphite:#12161D;
+  --steel:#1B212B;
+  --steel-hi:#2A323F;
+  --edge:rgba(255,255,255,.07);
+  --rose-gold:#E3A38C;
+  --rose-deep:#C97B84;
+  --rose-glow:rgba(227,163,140,.35);
+  --led:#F7E6D4;
+  --ok:#87D8AC;
+  --bad:#E8798C;
+  --muted:rgba(247,230,212,.46);
+  --paper:#F2EAE0;
+  --ink:#26313D;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+html,body{width:100%;min-height:100%;background:var(--void);overflow-x:hidden;}
+
+body{
+  font-family:'Manrope',system-ui,sans-serif;
+  color:var(--led);
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+}
+
+.hidden{display:none !important;}
+
+#stage{
+  position:relative;
+  min-height:100dvh;
+  background:
+    radial-gradient(90% 55% at 50% 0%, rgba(227,163,140,.11) 0%, rgba(227,163,140,0) 62%),
+    radial-gradient(120% 80% at 50% 110%, rgba(201,123,132,.09) 0%, rgba(0,0,0,0) 60%),
+    linear-gradient(180deg,#0D1117 0%,#080A0E 100%);
+}
+
+#stage::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:60;
+  pointer-events:none;
+  background:radial-gradient(100% 75% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.55) 100%);
+}
+
+.page{
+  position:relative;
+  z-index:2;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:34px 18px calc(36px + env(safe-area-inset-bottom));
+  text-align:center;
+}
+
+/* ---------- type ---------- */
+.mono{font-family:'Share Tech Mono',monospace;letter-spacing:.18em;}
+.eyebrow{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  letter-spacing:.42em;
+  text-transform:uppercase;
+  color:var(--rose-deep);
+}
+h1,h2{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  letter-spacing:-.02em;
+  line-height:1.06;
+}
+
+/* ---------- buttons ---------- */
+.primary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:54px;
+  padding:0 30px;
+  border:1px solid rgba(227,163,140,.45);
+  border-radius:12px;
+  background:linear-gradient(180deg, rgba(227,163,140,.22), rgba(227,163,140,.07));
+  color:var(--rose-gold);
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:500;
+  font-size:14px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.09);
+  transition:transform .12s ease, background .2s ease;
+}
+.primary:active{transform:translateY(2px);background:rgba(227,163,140,.3);}
+.primary:focus-visible{outline:2px solid var(--rose-gold);outline-offset:4px;}
+.primary[disabled]{opacity:.32;cursor:default;}
+
+.subtle{
+  min-height:48px;
+  padding:0 20px;
+  border:1px solid var(--edge);
+  border-radius:10px;
+  background:rgba(255,255,255,.03);
+  color:var(--muted);
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.subtle:active{border-color:rgba(227,163,140,.5);color:var(--rose-gold);}
+.subtle:focus-visible{outline:2px solid var(--rose-gold);outline-offset:3px;}
+
+/* ---------- music ---------- */
+#music-toggle{
+  position:fixed;
+  top:calc(14px + env(safe-area-inset-top));
+  right:14px;
+  z-index:70;
+  width:46px;height:46px;
+  border:1px solid var(--edge);
+  border-radius:12px;
+  background:rgba(18,22,29,.82);
+  backdrop-filter:blur(8px);
+  color:var(--rose-gold);
+  cursor:pointer;
+  display:none;
+  align-items:center;justify-content:center;
+  padding:0;
+}
+#music-toggle.on{display:flex;}
+#music-toggle:focus-visible{outline:2px solid var(--rose-gold);outline-offset:3px;}
+#music-toggle svg{width:19px;height:19px;}
+#music-toggle .wave{transition:opacity .2s ease;}
+#music-toggle.muted .wave{opacity:.16;}
+
+#yt-host{position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;opacity:.001;pointer-events:none;}
+
+/* ---------- panel shell ---------- */
+.panel{
+  position:relative;
+  width:min(348px,90vw);
+  border-radius:22px;
+  padding:24px 20px 26px;
+  background:
+    linear-gradient(157deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,0) 38%),
+    repeating-linear-gradient(101deg, rgba(255,255,255,.014) 0px, rgba(255,255,255,.014) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 5px),
+    linear-gradient(180deg,#232B36 0%,#151A22 52%,#0E1218 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.11),
+    inset 0 0 0 1px rgba(0,0,0,.55),
+    0 26px 60px rgba(0,0,0,.72);
+}
+.panel::before{
+  content:"";
+  position:absolute;
+  inset:9px;
+  border-radius:15px;
+  border:1px solid rgba(255,255,255,.05);
+  pointer-events:none;
+}
+
+.screw{
+  position:absolute;
+  width:8px;height:8px;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, #4A5563, #1B212B 68%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.7);
+}
+.screw.tl{top:12px;left:12px;}
+.screw.tr{top:12px;right:12px;}
+.screw.bl{bottom:12px;left:12px;}
+.screw.br{bottom:12px;right:12px;}
+
+.panel-tag{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  letter-spacing:.4em;
+  text-transform:uppercase;
+  color:rgba(247,230,212,.3);
+  margin-bottom:16px;
+}
+
+/* ---------- standby ---------- */
+#standby-dot{
+  width:11px;height:11px;
+  border-radius:50%;
+  margin:0 auto 22px;
+  background:var(--rose-deep);
+  box-shadow:0 0 14px var(--rose-glow);
+  animation:breathe 2.6s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{opacity:.28;transform:scale(.86);}50%{opacity:1;transform:scale(1);}}
+
+#page-standby h1{font-size:clamp(32px,10vw,46px);margin-bottom:14px;}
+#page-standby h1 span{
+  display:block;
+  font-family:'Share Tech Mono',monospace;
+  font-weight:400;
+  font-size:.34em;
+  letter-spacing:.34em;
+  color:var(--rose-gold);
+  margin-bottom:12px;
+}
+#standby-sub{max-width:300px;margin:0 auto;font-size:14.5px;line-height:1.72;color:var(--muted);}
+#btn-wake{margin-top:30px;}
+#standby-fine{
+  margin-top:18px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  letter-spacing:.26em;
+  color:rgba(247,230,212,.24);
+}
+
+/* ---------- led ---------- */
+.led{
+  position:relative;
+  border-radius:12px;
+  padding:18px 14px 15px;
+  background:linear-gradient(180deg,#080B0F,#0D1117);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.045);
+  overflow:hidden;
+}
+.led::after{
+  content:"";
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0px, rgba(0,0,0,.32) 1px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 3px);
+  pointer-events:none;
+}
+#led-code{
+  font-family:'Share Tech Mono',monospace;
+  font-size:34px;
+  letter-spacing:.42em;
+  text-indent:.42em;
+  color:var(--rose-gold);
+  text-shadow:0 0 14px var(--rose-glow);
+  min-height:40px;
+  transition:color .2s ease, text-shadow .2s ease;
+}
+#led-code.ok{color:var(--ok);text-shadow:0 0 16px rgba(135,216,172,.5);}
+#led-code.bad{color:var(--bad);text-shadow:0 0 16px rgba(232,121,140,.5);}
+#led-status{
+  margin-top:9px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:rgba(247,230,212,.4);
+  min-height:15px;
+}
+#led-status.bad{color:var(--bad);}
+#led-status.ok{color:var(--ok);}
+
+/* ---------- keypad ---------- */
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;}
+.key{
+  position:relative;
+  height:58px;
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;
+  background:linear-gradient(180deg,#2B3441 0%,#1A202A 62%,#141A22 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 3px 0 rgba(0,0,0,.5), 0 8px 16px rgba(0,0,0,.4);
+  color:var(--led);
+  font-family:'Share Tech Mono',monospace;
+  font-size:21px;
+  cursor:pointer;
+  transition:transform .08s ease, background .12s ease;
+}
+.key:active,.key.pressed{
+  transform:translateY(3px);
+  background:linear-gradient(180deg,#333E4D,#1E2530);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 4px 12px rgba(0,0,0,.4);
+}
+.key:focus-visible{outline:2px solid var(--rose-gold);outline-offset:2px;}
+.key.fn{font-size:12px;letter-spacing:.16em;color:var(--muted);}
+.key.enter{color:var(--rose-gold);border-color:rgba(227,163,140,.32);}
+
+/* ---------- bolts ---------- */
+.bolt{
+  position:absolute;
+  background:linear-gradient(180deg,#5A6675,#2C333E);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 2px 6px rgba(0,0,0,.6);
+  border-radius:3px;
+  transition:transform .85s cubic-bezier(.5,.02,.2,1);
+  z-index:3;
+}
+.bolt.left,.bolt.right{width:16px;height:40px;top:50%;margin-top:-20px;}
+.bolt.left{left:-7px;}
+.bolt.right{right:-7px;}
+.bolt.top,.bolt.bottom{width:40px;height:16px;left:50%;margin-left:-20px;}
+.bolt.top{top:-7px;}
+.bolt.bottom{bottom:-7px;}
+.panel.open .bolt.left{transform:translateX(18px);}
+.panel.open .bolt.right{transform:translateX(-18px);}
+.panel.open .bolt.top{transform:translateY(18px);}
+.panel.open .bolt.bottom{transform:translateY(-18px);}
+.panel.open{box-shadow:inset 0 1px 0 rgba(255,255,255,.11), 0 0 0 1px rgba(227,163,140,.35), 0 0 46px rgba(227,163,140,.22), 0 26px 60px rgba(0,0,0,.72);}
+
+.shake{animation:shake .4s ease;}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  44%{transform:translateX(7px);}
+  68%{transform:translateX(-4px);}
+  88%{transform:translateX(3px);}
+}
+
+#keypad-hint{
+  margin-top:20px;max-width:310px;
+  font-size:13px;line-height:1.7;
+  color:rgba(247,230,212,.38);
+  min-height:40px;
+}
+#keypad-hint.reveal{color:var(--rose-gold);}
+
+/* =========================================================
+   INTERIOR BRANKAS
+   ========================================================= */
+#page-interior{justify-content:flex-start;padding-top:calc(70px + env(safe-area-inset-top));}
+
+#interior-eyebrow{margin-bottom:10px;}
+#interior-title{font-size:clamp(24px,7.2vw,32px);margin-bottom:6px;}
+#interior-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  color:rgba(247,230,212,.34);
+  margin-bottom:20px;
+}
+
+.vault-box{
+  position:relative;
+  width:min(360px,93vw);
+  border-radius:18px;
+  padding:0 0 20px;
+  background:
+    radial-gradient(120% 42% at 50% -6%, rgba(227,163,140,.2) 0%, rgba(227,163,140,0) 62%),
+    linear-gradient(180deg,#191F28 0%,#10141A 46%,#0A0D12 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.05),
+    inset 0 0 60px rgba(0,0,0,.9),
+    0 26px 60px rgba(0,0,0,.7);
+  overflow:hidden;
+}
+
+/* lampu strip di langit langit brankas */
+.light-strip{
+  position:relative;
+  height:5px;
+  margin:14px 34px 0;
+  border-radius:99px;
+  background:linear-gradient(90deg, rgba(227,163,140,0), var(--rose-gold), rgba(227,163,140,0));
+  box-shadow:0 0 22px rgba(227,163,140,.55);
+  animation:flicker 5.5s ease-in-out infinite;
+}
+@keyframes flicker{
+  0%,100%{opacity:.92;}
+  47%{opacity:.92;}
+  49%{opacity:.5;}
+  51%{opacity:.95;}
+  53%{opacity:.62;}
+  55%{opacity:.92;}
+}
+
+.shelf{
+  position:relative;
+  padding:22px 16px 16px;
+  margin:0 12px;
+}
+.shelf + .shelf{
+  border-top:1px solid rgba(255,255,255,.055);
+  box-shadow:0 -10px 22px -12px rgba(0,0,0,.9) inset;
+}
+.shelf-tag{
+  position:absolute;
+  top:7px;left:16px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:8.5px;
+  letter-spacing:.32em;
+  text-transform:uppercase;
+  color:rgba(247,230,212,.24);
+}
+
+/* ---------- foto berdiri (flip) ---------- */
+.print-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  justify-items:center;
+  align-items:start;
+  padding-top:6px;
+}
+
+.print{
+  position:relative;
+  width:100%;
+  max-width:114px;
+  aspect-ratio:3/4;
+  border:none;
+  background:transparent;
+  padding:0;
+  cursor:pointer;
+  perspective:800px;
+  transform:rotate(var(--lean,0deg));
+  transition:transform .25s ease;
+}
+.print:active{transform:rotate(0deg) translateY(-4px);}
+.print:focus-visible{outline:2px solid var(--rose-gold);outline-offset:4px;}
+
+.print-inner{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  transition:transform .72s cubic-bezier(.4,.05,.2,1);
+  box-shadow:0 10px 20px rgba(0,0,0,.6);
+}
+.print.flipped .print-inner{transform:rotateY(180deg);}
+
+.print-face{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border-radius:3px;
+  overflow:hidden;
+}
+.print-back{
+  background:linear-gradient(160deg,#EFE6DA,#D8CBBB);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:8px;
+}
+.print-back .scribble{
+  font-family:'Caveat',cursive;
+  font-size:17px;
+  line-height:1.2;
+  color:#6B5A48;
+  text-align:center;
+}
+.print-back .corner{
+  position:absolute;
+  bottom:7px;right:8px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:8px;
+  letter-spacing:.2em;
+  color:rgba(107,90,72,.6);
+}
+.print-front{
+  transform:rotateY(180deg);
+  padding:5px 5px 16px;
+  background:linear-gradient(180deg,#FBF6EF,#E8DED1);
+}
+.print-front .win{position:absolute;inset:5px 5px 16px;overflow:hidden;background:#241C18;}
+.print-front img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s ease;}
+.print-front img.loaded{opacity:1;}
+
+.print .pin{
+  position:absolute;
+  top:-5px;left:50%;
+  width:11px;height:11px;
+  margin-left:-5.5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, #F3C7B4, #C97B84 62%, #8A4A52);
+  box-shadow:0 2px 5px rgba(0,0,0,.7);
+  z-index:3;
+}
+
+/* ---------- amplop surat ---------- */
+.letter-slot{display:flex;justify-content:center;padding-top:4px;}
+
+.envelope{
+  position:relative;
+  width:min(258px,74%);
+  aspect-ratio:1.62/1;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  padding:0;
+  background:linear-gradient(168deg,#F2EAE0 0%,#DDD1C2 58%,#CFC0AE 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.7);
+  transition:transform .3s ease, box-shadow .4s ease, filter .5s ease;
+  filter:brightness(.62) saturate(.7);
+}
+.envelope.armed{
+  filter:none;
+  box-shadow:0 0 0 1px rgba(227,163,140,.5), 0 0 34px rgba(227,163,140,.28), 0 14px 30px rgba(0,0,0,.6);
+  animation:pulseEnv 2.8s ease-in-out infinite;
+}
+@keyframes pulseEnv{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.envelope:active{transform:scale(.97);}
+.envelope:focus-visible{outline:2px solid var(--rose-gold);outline-offset:4px;}
+
+.envelope .flap{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:56%;
+  background:linear-gradient(178deg,#EDE3D6,#D4C6B4);
+  clip-path:polygon(0 0, 100% 0, 50% 100%);
+  box-shadow:0 2px 4px rgba(0,0,0,.14);
+}
+.envelope .seam{
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(to top right, transparent calc(50% - .6px), rgba(140,120,100,.4) 50%, transparent calc(50% + .6px)),
+    linear-gradient(to top left, transparent calc(50% - .6px), rgba(140,120,100,.4) 50%, transparent calc(50% + .6px));
+  opacity:.5;
+}
+.envelope .wax{
+  position:absolute;
+  left:50%;top:50%;
+  width:52px;height:52px;
+  margin:-26px 0 0 -26px;
+  border-radius:50%;
+  background:radial-gradient(circle at 36% 30%, #E0928C, #B24C63 62%, #7A2F42);
+  box-shadow:0 4px 12px rgba(0,0,0,.55), inset 0 -3px 8px rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:19px;
+  color:rgba(255,240,232,.9);
+  z-index:3;
+  transition:transform .5s ease, opacity .5s ease;
+}
+.envelope.armed .wax{background:radial-gradient(circle at 36% 30%, #F0B49C, #C97B84 62%, #8A4A52);}
+.envelope.cracked .wax{transform:scale(1.35) rotate(14deg);opacity:0;}
+
+.envelope .lock-note{
+  position:absolute;
+  bottom:9px;left:0;right:0;
+  font-family:'Share Tech Mono',monospace;
+  font-size:8.5px;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:rgba(60,48,38,.6);
+}
+
+/* ---------- properti kecil ---------- */
+.prop-row{display:flex;gap:10px;justify-content:center;align-items:center;}
+
+.prop{
+  position:relative;
+  flex:1 1 0;
+  max-width:104px;
+  height:78px;
+  border:none;
+  padding:0;
+  background:transparent;
+  cursor:pointer;
+  transform:rotate(var(--lean,0deg));
+  transition:transform .2s ease;
+}
+.prop:active{transform:rotate(0deg) translateY(-3px) scale(1.03);}
+.prop:focus-visible{outline:2px solid var(--rose-gold);outline-offset:4px;}
+.prop .prop-label{
+  position:absolute;
+  bottom:-15px;left:0;right:0;
+  font-family:'Share Tech Mono',monospace;
+  font-size:8px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:rgba(247,230,212,.3);
+}
+.prop.seen .prop-label{color:var(--rose-deep);}
+
+/* tiket */
+.art-ticket{
+  position:absolute;inset:6px 0;
+  border-radius:4px;
+  background:linear-gradient(168deg,#F4E9D8,#DCC9AE);
+  box-shadow:0 6px 14px rgba(0,0,0,.55);
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+}
+.art-ticket::before{
+  content:"";
+  position:absolute;
+  left:31%;top:0;bottom:0;
+  width:1px;
+  background:repeating-linear-gradient(180deg, rgba(120,95,70,.55) 0 3px, rgba(0,0,0,0) 3px 6px);
+}
+.art-ticket .stub{
+  width:31%;
+  height:100%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;
+  font-size:15px;
+  color:#7A6144;
+  transform:rotate(-90deg);
+  letter-spacing:.1em;
+}
+.art-ticket .body{
+  flex:1;
+  padding-left:8px;
+  text-align:left;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:9px;
+  letter-spacing:.1em;
+  color:#4A3B2A;
+  line-height:1.35;
+}
+
+/* kaset */
+.art-cassette{
+  position:absolute;inset:8px 0;
+  border-radius:5px;
+  background:linear-gradient(168deg,#39424F,#171C24);
+  box-shadow:0 6px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+  padding:7px 8px;
+}
+.art-cassette .label{
+  height:52%;
+  border-radius:2px;
+  background:linear-gradient(160deg,#EFE0CE,#D6C3AA);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Caveat',cursive;
+  font-size:13px;
+  color:#5A4838;
+  overflow:hidden;
+  padding:0 4px;
+  white-space:nowrap;
+}
+.art-cassette .reels{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  height:44%;
+  padding-top:4px;
+}
+.art-cassette .reel{
+  width:17px;height:17px;
+  border-radius:50%;
+  background:radial-gradient(circle, #0D1117 32%, #6B7686 34%, #2A323F 70%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6);
+}
+.prop.seen .art-cassette .reel{animation:spin 3.4s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* kartu akses */
+.art-card{
+  position:absolute;inset:9px 0;
+  border-radius:6px;
+  background:linear-gradient(150deg,#F0BCA4 0%,#E3A38C 42%,#C97B84 100%);
+  box-shadow:0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.45);
+  padding:8px;
+  text-align:left;
+}
+.art-card .chip{
+  width:16px;height:12px;
+  border-radius:2px;
+  background:linear-gradient(150deg,#F7E6D4,#B98A6E);
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.3);
+  margin-bottom:6px;
+}
+.art-card .who{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:10px;
+  color:#4A2B2B;
+  letter-spacing:.02em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.art-card .since{
+  font-family:'Share Tech Mono',monospace;
+  font-size:7.5px;
+  letter-spacing:.14em;
+  color:rgba(74,43,43,.68);
+  margin-top:2px;
+}
+
+#interior-status{
+  margin-top:18px;
+  max-width:320px;
+  font-size:13px;
+  line-height:1.7;
+  color:rgba(247,230,212,.36);
+  min-height:42px;
+}
+#interior-status.armed{color:var(--rose-gold);}
+
+/* =========================================================
+   OVERLAY DETAIL
+   ========================================================= */
+#detail{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  background:rgba(6,8,11,.94);
+  backdrop-filter:blur(6px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  padding:26px 18px calc(26px + env(safe-area-inset-bottom));
+}
+#detail-shell{
+  width:min(340px,86vw);
+  border-radius:18px;
+  overflow:hidden;
+  background:linear-gradient(180deg,#1D2530,#11161D);
+  box-shadow:0 0 0 1px rgba(227,163,140,.24), 0 24px 56px rgba(0,0,0,.75);
+}
+#detail-visual{position:relative;width:100%;background:#0D1117;overflow:hidden;}
+#detail-visual.photo{aspect-ratio:4/5;}
+#detail-visual.prop{
+  aspect-ratio:16/9;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(75% 75% at 50% 40%, rgba(227,163,140,.16), rgba(13,17,23,0) 70%), #0D1117;
+}
+#detail-visual img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s ease;}
+#detail-visual img.loaded{opacity:1;}
+#detail-visual .prop-stage{position:relative;width:132px;height:96px;transform:scale(1.28);}
+#detail-meta{padding:16px 18px 20px;text-align:left;}
+#detail-kicker{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  letter-spacing:.32em;
+  text-transform:uppercase;
+  color:var(--rose-deep);
+  margin-bottom:8px;
+}
+#detail-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:18px;
+  margin-bottom:8px;
+  color:var(--led);
+}
+#detail-body{font-size:14.5px;line-height:1.74;color:rgba(247,230,212,.78);}
+#detail-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;}
+
+/* =========================================================
+   SURAT
+   ========================================================= */
+#page-letter{justify-content:center;}
+#letter-led{width:min(340px,90vw);margin-bottom:20px;}
+#letter-line{
+  font-family:'Share Tech Mono',monospace;
+  font-size:13px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--ok);
+  min-height:20px;
+  text-shadow:0 0 12px rgba(135,216,172,.4);
+}
+
+.sheet{
+  position:relative;
+  width:min(400px,92vw);
+  border-radius:4px;
+  padding:34px 26px 30px;
+  text-align:left;
+  background:
+    radial-gradient(60% 40% at 18% 8%, rgba(255,255,255,.75), rgba(255,255,255,0) 60%),
+    linear-gradient(172deg,#F6F0E7 0%,#EDE4D7 55%,#E2D6C5 100%);
+  box-shadow:0 24px 54px rgba(0,0,0,.66);
+  color:var(--ink);
+}
+.sheet::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;
+  height:5px;
+  background:linear-gradient(90deg,#E3A38C,#C97B84);
+}
+.sheet-head{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9.5px;
+  letter-spacing:.34em;
+  text-transform:uppercase;
+  color:rgba(38,49,61,.5);
+  margin-bottom:16px;
+}
+#sheet-body p{
+  font-size:15.5px;
+  line-height:1.9;
+  color:#33414F;
+  margin-bottom:14px;
+  opacity:0;
+  transform:translateY(9px);
+  transition:opacity .7s ease, transform .7s ease;
+}
+#sheet-body p.on{opacity:1;transform:none;}
+#sheet-body p:first-child{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:500;
+  font-size:19px;
+  line-height:1.5;
+  color:#8A4A52;
+}
+#sheet-sign{margin-top:22px;text-align:right;opacity:0;transition:opacity .8s ease;}
+#sheet-sign.on{opacity:1;}
+#sheet-sign .lbl{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  letter-spacing:.34em;
+  text-transform:uppercase;
+  color:rgba(38,49,61,.45);
+}
+#sheet-sign .who{
+  font-family:'Caveat',cursive;
+  font-weight:600;
+  font-size:34px;
+  line-height:1.1;
+  color:#8A4A52;
+  margin-top:2px;
+}
+#letter-actions{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+  margin-top:24px;
+  opacity:0;
+  transition:opacity .8s ease;
+}
+#letter-actions.on{opacity:1;}
+
+.fade-in{animation:fadeUp .7s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <button id="music-toggle" type="button" aria-label="Hidupkan atau matikan musik">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4z"></path>
+      <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"></path>
+      <path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"></path>
+    </svg>
+  </button>
+
+  <div id="yt-host"><div id="yt-player"></div></div>
+
+  <!-- ============ PAGE 1 : STANDBY ============ -->
+  <section class="page" id="page-standby">
+    <div id="standby-dot"></div>
+    <h1 id="standby-title"><span>Terkunci</span>Kode Kita</h1>
+    <p id="standby-sub">Semua yang aku simpan tentang kamu ada di balik panel ini. Cuma satu kombinasi yang bisa buka, dan kamu sudah tahu jawabannya.</p>
+    <button class="primary" id="btn-wake" type="button">Nyalakan Panel</button>
+    <p id="standby-fine">Nyalakan suara untuk pengalaman penuh</p>
+  </section>
+
+  <!-- ============ PAGE 2 : KEYPAD ============ -->
+  <section class="page hidden" id="page-keypad">
+    <div class="panel" id="panel">
+      <span class="screw tl"></span><span class="screw tr"></span>
+      <span class="screw bl"></span><span class="screw br"></span>
+      <span class="bolt left"></span><span class="bolt right"></span>
+      <span class="bolt top"></span><span class="bolt bottom"></span>
+
+      <p class="panel-tag" id="panel-tag">Panel Akses Pribadi</p>
+
+      <div class="led">
+        <div id="led-code" class="mono">- - - -</div>
+        <div id="led-status">Masukkan kode</div>
+      </div>
+
+      <div class="keypad" id="keypad"></div>
+    </div>
+    <p id="keypad-hint">Empat angka. Bukan tanggal lahirmu, bukan tanggal lahirku.</p>
+  </section>
+
+  <!-- ============ PAGE 3 : INTERIOR BRANKAS ============ -->
+  <section class="page hidden" id="page-interior">
+    <p class="eyebrow fade-in" id="interior-eyebrow">Akses diberikan</p>
+    <h2 id="interior-title" class="fade-in">Isi brankasnya</h2>
+    <p id="interior-sub">Empat benda tersimpan</p>
+
+    <div class="vault-box">
+      <div class="light-strip"></div>
+
+      <div class="shelf">
+        <span class="shelf-tag" id="tag-photos">Rak atas</span>
+        <div class="print-row" id="print-row"></div>
+      </div>
+
+      <div class="shelf">
+        <span class="shelf-tag" id="tag-letter">Rak tengah</span>
+        <div class="letter-slot">
+          <button class="envelope" id="envelope" type="button" aria-label="Amplop surat">
+            <span class="seam"></span>
+            <span class="flap"></span>
+            <span class="wax" id="wax-seal">L</span>
+            <span class="lock-note" id="lock-note">Tersegel</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="shelf">
+        <span class="shelf-tag" id="tag-props">Rak bawah</span>
+        <div class="prop-row" id="prop-row"></div>
+      </div>
+    </div>
+
+    <p id="interior-status">Ketuk foto untuk membaliknya.</p>
+  </section>
+
+  <!-- ============ PAGE 4 : SURAT ============ -->
+  <section class="page hidden" id="page-letter">
+    <div class="led" id="letter-led"><div id="letter-line"></div></div>
+    <div class="sheet" id="sheet">
+      <p class="sheet-head" id="sheet-head">Surat di dalam brankas</p>
+      <div id="sheet-body"></div>
+      <div id="sheet-sign">
+        <div class="lbl" id="sign-label">Dari</div>
+        <div class="who" id="sign-who">Leo</div>
+      </div>
+    </div>
+    <div id="letter-actions">
+      <button class="subtle" id="btn-back-interior" type="button">Kembali ke brankas</button>
+      <button class="subtle" id="btn-replay" type="button">Baca ulang</button>
+    </div>
+  </section>
+
+  <!-- ============ OVERLAY DETAIL ============ -->
+  <div id="detail" class="hidden" role="dialog" aria-modal="true" aria-label="Detail benda">
+    <div id="detail-shell">
+      <div id="detail-visual" class="photo"><img id="detail-img" alt=""></div>
+      <div id="detail-meta">
+        <div id="detail-kicker">Foto 01</div>
+        <div id="detail-title"></div>
+        <p id="detail-body"></p>
+      </div>
+    </div>
+    <div id="detail-actions">
+      <button class="subtle" id="detail-prev" type="button">Sebelum</button>
+      <button class="subtle" id="detail-close" type="button">Tutup</button>
+      <button class="subtle" id="detail-next" type="button">Berikut</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     CONFIG - ubah bagian ini saja untuk tiap pesanan
+     ========================================================= */
+  var CONFIG = {
+
+    recipientName: 'Zia',
+    senderName: 'Leo',
+
+    /* --- halaman standby --- */
+    standbyKicker: 'Terkunci',
+    standbyTitle: 'Kode Kita',
+    standbyText: 'Semua yang aku simpan tentang kamu ada di balik panel ini. Cuma satu kombinasi yang bisa buka, dan kamu sudah tahu jawabannya.',
+    wakeLabel: 'Nyalakan Panel',
+
+    /* --- keypad --- */
+    panelTag: 'Panel Akses Pribadi',
+    /* kode hanya angka, panjang bebas 4 sampai 8 digit */
+    accessCode: '1402',
+    keypadHint: 'Empat angka. Bukan tanggal lahirmu, bukan tanggal lahirku.',
+    /* petunjuk yang muncul otomatis setelah 2 kali salah */
+    codeHint: 'Tanggal dan bulan pertama kali kita jadian.',
+
+    /* --- interior brankas --- */
+    interiorEyebrow: 'Akses diberikan',
+    interiorTitle: 'Isi brankasnya',
+    interiorSub: 'Empat benda tersimpan',
+    shelfTagPhotos: 'Rak atas',
+    shelfTagLetter: 'Rak tengah',
+    shelfTagProps: 'Rak bawah',
+
+    /* tiga foto. sisi belakang foto ditulis tangan, baru dibalik saat diketuk */
+    imageCount: 3,
+    photos: [
+      {
+        back: 'jangan\ndibalik',
+        corner: 'No. 01',
+        title: 'Yang pertama',
+        caption: 'Malam pertama kita ngobrol sampai lupa waktu. Aku pura pura masih ada kerjaan biar obrolannya nggak selesai.'
+      },
+      {
+        back: 'yang ini\nfavoritku',
+        corner: 'No. 02',
+        title: 'Ketawa paling keras',
+        caption: 'Aku nggak ingat lagi kita ketawain apa. Yang aku ingat cuma kamu susah berhenti dan aku ikut ketularan.'
+      },
+      {
+        back: 'jangan\nlupa ini',
+        corner: 'No. 03',
+        title: 'Hari yang biasa saja',
+        caption: 'Nggak ada yang spesial hari itu. Justru itu yang bikin aku sadar aku betah sama kamu bahkan di hari paling biasa.'
+      }
+    ],
+
+    /* tiga benda kecil sebagai pemanis. atur enabled ke false untuk menyembunyikan */
+    props: [
+      {
+        art: 'ticket',
+        enabled: true,
+        label: 'Tiket',
+        stubText: 'ADMIT',
+        line1: 'STUDIO 4',
+        line2: 'ROW G / 07',
+        title: 'Tiket yang nggak aku buang',
+        body: 'Filmnya lupa, tapi aku ingat kamu ketiduran di tengah dan bangun pas adegan penting. Tiketnya masih aku simpan sampai sekarang.'
+      },
+      {
+        art: 'cassette',
+        enabled: true,
+        label: 'Kaset',
+        labelText: 'lagu kita',
+        title: 'Lagu yang lagi diputar',
+        body: 'Ini lagu yang selalu bikin aku kepikiran kamu. Sekarang lagi jalan di belakang. Kalau mau berhenti, tombol musik ada di pojok kanan atas.'
+      },
+      {
+        art: 'card',
+        enabled: true,
+        label: 'Kartu',
+        cardName: 'Zia dan Leo',
+        cardSince: 'SEJAK 14.02.2024',
+        title: 'Kartu akses berdua',
+        body: 'Cuma ada satu, dan namanya nama kita berdua. Nggak ada masa berlaku, nggak ada tanggal kedaluwarsa.'
+      }
+    ],
+
+    /* --- amplop dan surat --- */
+    waxInitial: 'L',
+    sealedLabel: 'Tersegel',
+    unsealedLabel: 'Siap dibuka',
+    statusStart: 'Ketuk foto untuk membaliknya.',
+    statusMid: 'Masih ada foto yang belum kamu balik.',
+    statusArmed: 'Segelnya terbuka. Amplopnya sudah bisa dibaca.',
+    statusLocked: 'Balik ketiga fotonya dulu, baru segelnya lepas.',
+
+    letterTicker: 'Surat terbuka',
+    letterHead: 'Surat di dalam brankas',
+    letterParagraphs: [
+      'Kamu berhasil masuk. Berarti kamu masih ingat.',
+      'Aku bikin ini bukan karena tanggal spesial atau karena harus. Aku bikin karena aku sadar hal hal kecil tentang kita gampang hilang kalau cuma disimpan di kepala.',
+      'Jadi aku kunci di sini. Aman, rapi, dan cuma kamu yang punya aksesnya.',
+      'Terima kasih sudah jadi bagian yang paling aku jaga.'
+    ],
+    signatureLabel: 'Dari',
+
+    /* --- musik ---
+       mode 'youtube' : coba YouTube dulu, otomatis pindah ke music.mp3 kalau gagal
+       mode 'file'    : langsung pakai music.mp3, YouTube dilewati
+       catatan: embed YouTube TIDAK jalan kalau file dibuka lewat file://
+       harus lewat http atau https (server lokal atau Vercel) */
+    music: {
+      enabled: true,
+      mode: 'youtube',
+      /* ambil dari link youtube: youtube.com/watch?v=INI_ID_NYA */
+      youtubeId: 'UsR08cY8k0A',
+      fallbackFile: 'music.mp3',
+      youtubeTimeoutMs: 9000,
+      startSeconds: 0,
+      volume: 40
+    },
+
+    sfxEnabled: true
+  };
+
+  /* __LOVAMOMENT_ORDER_FIELDS__ */
+
+  /* =========================================================
+     ASSET BASE
+     ========================================================= */
+  var ASSET_BASE_RAW = '__LOVAMOMENT_ASSET_BASE__';
+  var ASSET_BASE = './';
+  if (ASSET_BASE_RAW.indexOf('LOVAMOMENT' + '_ASSET_BASE') === -1) {
+    ASSET_BASE = ASSET_BASE_RAW;
+    if (ASSET_BASE.charAt(ASSET_BASE.length - 1) !== '/') {
+      ASSET_BASE = ASSET_BASE + '/';
+    }
+  }
+
+  /* =========================================================
+     HELPERS
+     ========================================================= */
+  function $(id) { return document.getElementById(id); }
+  function show(el) { if (el) { el.classList.remove('hidden'); } }
+  function hide(el) { if (el) { el.classList.add('hidden'); } }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function goToPage(pageEl) {
+    var pages = document.querySelectorAll('.page');
+    for (var i = 0; i < pages.length; i++) { pages[i].classList.add('hidden'); }
+    pageEl.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+
+  var EXT_LIST = ['.jpg', '.JPG', '.webp', '.HEIC'];
+  var resolvedSrc = {};
+
+  function loadImage(index, imgEl) {
+    if (resolvedSrc[index]) {
+      imgEl.src = resolvedSrc[index];
+      imgEl.classList.add('loaded');
+      return;
+    }
+    var attempt = 0;
+    function tryNext() {
+      if (attempt >= EXT_LIST.length) {
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        return;
+      }
+      var url = ASSET_BASE + 'image' + index + EXT_LIST[attempt];
+      attempt = attempt + 1;
+      imgEl.onload = function () {
+        if (imgEl.naturalWidth === 0) { tryNext(); return; }
+        resolvedSrc[index] = imgEl.src;
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.classList.add('loaded');
+      };
+      imgEl.onerror = function () { tryNext(); };
+      imgEl.src = url;
+    }
+    tryNext();
+  }
+
+  /* =========================================================
+     AUDIO EFEK
+     ========================================================= */
+  var audioCtx = null;
+
+  function initAudioCtx() {
+    if (!CONFIG.sfxEnabled) { return; }
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+      return;
+    }
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) { return; }
+    try { audioCtx = new Ctx(); } catch (e) { audioCtx = null; }
+  }
+
+  function tone(freq, dur, type, gainPeak, delay) {
+    if (!audioCtx) { return; }
+    var t0 = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gainPeak || 0.1, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  }
+
+  function noiseSweep(dur, gainPeak, fromFreq, toFreq) {
+    if (!audioCtx) { return; }
+    var frames = Math.floor(audioCtx.sampleRate * dur);
+    var buffer = audioCtx.createBuffer(1, frames, audioCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < frames; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
+    }
+    var src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    var filt = audioCtx.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.setValueAtTime(fromFreq, audioCtx.currentTime);
+    filt.frequency.linearRampToValueAtTime(toFreq, audioCtx.currentTime + dur);
+    var g = audioCtx.createGain();
+    g.gain.value = gainPeak;
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(audioCtx.destination);
+    src.start();
+  }
+
+  function sfxKey() { tone(880, 0.05, 'square', 0.045, 0); }
+  function sfxClear() { tone(320, 0.09, 'square', 0.05, 0); }
+  function sfxDeny() { tone(180, 0.14, 'sawtooth', 0.07, 0); tone(120, 0.24, 'sawtooth', 0.07, 0.12); }
+  function sfxGrant() {
+    tone(523.25, 0.16, 'triangle', 0.07, 0);
+    tone(659.25, 0.16, 'triangle', 0.07, 0.11);
+    tone(783.99, 0.42, 'triangle', 0.08, 0.22);
+  }
+  function sfxBolts() { noiseSweep(0.7, 0.06, 400, 1600); tone(64, 0.5, 'sine', 0.16, 0.1); }
+  function sfxFlip() { noiseSweep(0.16, 0.045, 1400, 500); }
+  function sfxProp() { tone(720, 0.06, 'triangle', 0.05, 0); tone(1040, 0.09, 'triangle', 0.035, 0.05); }
+  function sfxSeal() {
+    noiseSweep(0.3, 0.06, 900, 260);
+    tone(392, 0.3, 'triangle', 0.06, 0.1);
+    tone(587.33, 0.5, 'triangle', 0.06, 0.24);
+  }
+  function sfxNope() { tone(210, 0.12, 'square', 0.05, 0); }
+
+  /* =========================================================
+     MUSIK - YouTube utama, music.mp3 sebagai cadangan
+     ========================================================= */
+  var ytPlayer = null;
+  var ytReady = false;
+  var ytFailed = false;
+  var musicWanted = false;
+  var musicOn = false;
+  var musicMode = 'none';
+  var fallbackAudio = null;
+  var fallbackPrimed = false;
+  var fallbackBroken = false;
+  var musicToggle = $('music-toggle');
+
+  /* embed YouTube tidak pernah jalan kalau file dibuka lewat file:// */
+  function isFileProtocol() {
+    return window.location.protocol === 'file:';
+  }
+
+  function buildFallbackAudio() {
+    if (fallbackAudio || fallbackBroken) { return; }
+    if (!CONFIG.music.fallbackFile) { fallbackBroken = true; return; }
+    fallbackAudio = new Audio(ASSET_BASE + CONFIG.music.fallbackFile);
+    fallbackAudio.loop = true;
+    fallbackAudio.preload = 'auto';
+    var vol = CONFIG.music.volume / 100;
+    if (vol < 0) { vol = 0; }
+    if (vol > 1) { vol = 1; }
+    fallbackAudio.volume = vol;
+    fallbackAudio.addEventListener('error', function () {
+      fallbackBroken = true;
+      if (musicMode === 'file') {
+        musicOn = false;
+        musicToggle.classList.remove('on');
+      }
+    });
+  }
+
+  /* dipanggil di dalam gesture pertama supaya audio ter-unlock
+     walaupun baru dipakai beberapa detik kemudian */
+  function primeFallback() {
+    buildFallbackAudio();
+    if (!fallbackAudio || fallbackPrimed || fallbackBroken) { return; }
+    fallbackPrimed = true;
+    var p = fallbackAudio.play();
+    if (p && p.then) {
+      p.then(function () {
+        if (musicMode !== 'file') {
+          fallbackAudio.pause();
+          try { fallbackAudio.currentTime = 0; } catch (e) {}
+        }
+      }).catch(function () {});
+    } else {
+      try {
+        fallbackAudio.pause();
+        fallbackAudio.currentTime = 0;
+      } catch (e) {}
+    }
+  }
+
+  function loadYouTubeApi() {
+    if (!CONFIG.music.enabled) { ytFailed = true; return; }
+    if (CONFIG.music.mode === 'file' || !CONFIG.music.youtubeId) { ytFailed = true; return; }
+    if (isFileProtocol()) { ytFailed = true; return; }
+
+    var tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.onerror = function () { failYouTube(); };
+    var firstScript = document.getElementsByTagName('script')[0];
+    firstScript.parentNode.insertBefore(tag, firstScript);
+
+    window.setTimeout(function () {
+      if (!ytReady) { failYouTube(); }
+    }, CONFIG.music.youtubeTimeoutMs || 9000);
+  }
+
+  function failYouTube() {
+    if (ytFailed) { return; }
+    ytFailed = true;
+    if (musicWanted && !musicOn) { playFallback(); }
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    if (ytFailed) { return; }
+    if (!CONFIG.music.enabled || !CONFIG.music.youtubeId) { return; }
+    try {
+      ytPlayer = new YT.Player('yt-player', {
+        height: '1',
+        width: '1',
+        videoId: CONFIG.music.youtubeId,
+        host: 'https://www.youtube.com',
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+          loop: 1,
+          start: CONFIG.music.startSeconds || 0,
+          playlist: CONFIG.music.youtubeId,
+          origin: window.location.origin
+        },
+        events: {
+          onReady: function () {
+            ytReady = true;
+            try { ytPlayer.setVolume(CONFIG.music.volume); } catch (e) {}
+            if (musicWanted && !musicOn) { playYouTube(); }
+          },
+          /* error 101 dan 150 berarti pemilik video melarang embed */
+          onError: function () { failYouTube(); },
+          onStateChange: function (ev) {
+            if (ev.data === 0 && musicOn && musicMode === 'youtube') {
+              try {
+                ytPlayer.seekTo(CONFIG.music.startSeconds || 0);
+                ytPlayer.playVideo();
+              } catch (e) {}
+            }
+          }
+        }
+      });
+    } catch (e) { failYouTube(); }
+  };
+
+  function playYouTube() {
+    if (!ytPlayer || !ytReady || ytFailed) { return; }
+    try {
+      ytPlayer.setVolume(CONFIG.music.volume);
+      ytPlayer.playVideo();
+      musicMode = 'youtube';
+      musicOn = true;
+      if (fallbackAudio) { fallbackAudio.pause(); }
+      musicToggle.classList.add('on');
+      musicToggle.classList.remove('muted');
+    } catch (e) { failYouTube(); }
+  }
+
+  function playFallback() {
+    buildFallbackAudio();
+    if (!fallbackAudio || fallbackBroken) { return; }
+    musicMode = 'file';
+    var p = fallbackAudio.play();
+    if (p && p.catch) { p.catch(function () {}); }
+    musicOn = true;
+    musicToggle.classList.add('on');
+    musicToggle.classList.remove('muted');
+  }
+
+  /* harus dipanggil dari dalam handler gesture pengguna */
+  function startMusic() {
+    if (!CONFIG.music.enabled) { return; }
+    musicWanted = true;
+    primeFallback();
+    if (ytFailed) { playFallback(); return; }
+    if (ytReady && ytPlayer) { playYouTube(); return; }
+    /* YouTube masih loading, onReady atau timeout yang akan melanjutkan */
+  }
+
+  function toggleMusic() {
+    if (musicMode === 'youtube' && ytPlayer) {
+      if (musicOn) {
+        try { ytPlayer.pauseVideo(); } catch (e) {}
+        musicOn = false;
+        musicToggle.classList.add('muted');
+      } else {
+        try { ytPlayer.playVideo(); } catch (e) {}
+        musicOn = true;
+        musicToggle.classList.remove('muted');
+      }
+      return;
+    }
+    if (musicMode === 'file' && fallbackAudio) {
+      if (musicOn) {
+        fallbackAudio.pause();
+        musicOn = false;
+        musicToggle.classList.add('muted');
+      } else {
+        var p = fallbackAudio.play();
+        if (p && p.catch) { p.catch(function () {}); }
+        musicOn = true;
+        musicToggle.classList.remove('muted');
+      }
+    }
+  }
+
+  /* =========================================================
+     COPY DARI CONFIG
+     ========================================================= */
+  function paintStaticCopy() {
+    var title = $('standby-title');
+    title.innerHTML = '';
+    var kick = document.createElement('span');
+    kick.textContent = CONFIG.standbyKicker;
+    title.appendChild(kick);
+    title.appendChild(document.createTextNode(CONFIG.standbyTitle));
+
+    $('standby-sub').textContent = CONFIG.standbyText;
+    $('btn-wake').textContent = CONFIG.wakeLabel;
+    $('panel-tag').textContent = CONFIG.panelTag;
+    $('keypad-hint').textContent = CONFIG.keypadHint;
+    $('interior-eyebrow').textContent = CONFIG.interiorEyebrow;
+    $('interior-title').textContent = CONFIG.interiorTitle;
+    $('interior-sub').textContent = CONFIG.interiorSub;
+    $('tag-photos').textContent = CONFIG.shelfTagPhotos;
+    $('tag-letter').textContent = CONFIG.shelfTagLetter;
+    $('tag-props').textContent = CONFIG.shelfTagProps;
+    $('wax-seal').textContent = CONFIG.waxInitial;
+    $('lock-note').textContent = CONFIG.sealedLabel;
+    $('interior-status').textContent = CONFIG.statusStart;
+    $('sheet-head').textContent = CONFIG.letterHead;
+    $('sign-label').textContent = CONFIG.signatureLabel;
+    $('sign-who').textContent = CONFIG.senderName;
+    document.title = CONFIG.standbyTitle;
+  }
+
+  /* =========================================================
+     KEYPAD
+     ========================================================= */
+  var entered = '';
+  var wrongCount = 0;
+  var unlocked = false;
+  var codeLength = CONFIG.accessCode.length;
+
+  function buildKeypad() {
+    var layout = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'];
+    var grid = $('keypad');
+    grid.innerHTML = '';
+    for (var i = 0; i < layout.length; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'key';
+      b.textContent = layout[i];
+      b.setAttribute('data-key', layout[i]);
+      if (layout[i] === 'C') { b.className = 'key fn'; b.setAttribute('aria-label', 'Hapus'); }
+      if (layout[i] === 'OK') { b.className = 'key fn enter'; b.setAttribute('aria-label', 'Konfirmasi kode'); }
+      b.addEventListener('click', onKeyClick);
+      grid.appendChild(b);
+    }
+  }
+
+  function renderLed() {
+    var out = '';
+    for (var i = 0; i < codeLength; i++) {
+      out = out + (i < entered.length ? entered.charAt(i) : '-');
+      if (i < codeLength - 1) { out = out + ' '; }
+    }
+    $('led-code').textContent = out;
+  }
+
+  function setStatus(text, mode) {
+    var el = $('led-status');
+    el.textContent = text;
+    el.classList.remove('bad');
+    el.classList.remove('ok');
+    if (mode) { el.classList.add(mode); }
+  }
+
+  function setLedMode(mode) {
+    var el = $('led-code');
+    el.classList.remove('bad');
+    el.classList.remove('ok');
+    if (mode) { el.classList.add(mode); }
+  }
+
+  function onKeyClick(ev) { handleKey(ev.currentTarget.getAttribute('data-key')); }
+
+  function handleKey(value) {
+    if (unlocked) { return; }
+    initAudioCtx();
+    if (value === 'C') {
+      entered = '';
+      setLedMode(null);
+      setStatus('Kode dihapus');
+      renderLed();
+      sfxClear();
+      return;
+    }
+    if (value === 'OK') { submitCode(); return; }
+    if (entered.length >= codeLength) { return; }
+    entered = entered + value;
+    setLedMode(null);
+    renderLed();
+    sfxKey();
+    setStatus(entered.length === codeLength ? 'Tekan OK untuk konfirmasi' : 'Masukkan kode');
+  }
+
+  function submitCode() {
+    if (entered.length < codeLength) {
+      setStatus('Kode belum lengkap', 'bad');
+      sfxDeny();
+      return;
+    }
+    if (entered === CONFIG.accessCode) { grantAccess(); } else { denyAccess(); }
+  }
+
+  function denyAccess() {
+    wrongCount = wrongCount + 1;
+    setLedMode('bad');
+    setStatus('Kode salah', 'bad');
+    sfxDeny();
+    $('panel').classList.add('shake');
+    window.setTimeout(function () { $('panel').classList.remove('shake'); }, 440);
+    window.setTimeout(function () {
+      entered = '';
+      setLedMode(null);
+      renderLed();
+      setStatus('Masukkan kode');
+    }, 900);
+    if (wrongCount >= 2) {
+      var hint = $('keypad-hint');
+      hint.textContent = CONFIG.codeHint;
+      hint.classList.add('reveal');
+    }
+  }
+
+  function grantAccess() {
+    unlocked = true;
+    setLedMode('ok');
+    setStatus('Akses diberikan', 'ok');
+    sfxGrant();
+    window.setTimeout(function () {
+      $('panel').classList.add('open');
+      sfxBolts();
+    }, 420);
+    window.setTimeout(function () { goToPage($('page-interior')); }, 1900);
+  }
+
+  /* =========================================================
+     RAK ATAS - FOTO YANG DIBALIK
+     ========================================================= */
+  var flipped = [];
+  var flippedCount = 0;
+  var sealBroken = false;
+
+  function buildPrints() {
+    var row = $('print-row');
+    row.innerHTML = '';
+    flipped = [];
+    flippedCount = 0;
+    var leans = ['-3deg', '1.6deg', '2.8deg'];
+
+    for (var i = 0; i < CONFIG.imageCount; i++) {
+      flipped.push(false);
+      var meta = CONFIG.photos[i] || {};
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'print';
+      btn.style.setProperty('--lean', leans[i % leans.length]);
+      btn.setAttribute('data-index', String(i));
+      btn.setAttribute('aria-label', 'Foto ' + pad2(i + 1));
+
+      var pin = document.createElement('span');
+      pin.className = 'pin';
+
+      var inner = document.createElement('span');
+      inner.className = 'print-inner';
+
+      var back = document.createElement('span');
+      back.className = 'print-face print-back';
+      var scribble = document.createElement('span');
+      scribble.className = 'scribble';
+      var backText = meta.back || '';
+      var lines = backText.split('\n');
+      for (var k = 0; k < lines.length; k++) {
+        if (k > 0) { scribble.appendChild(document.createElement('br')); }
+        scribble.appendChild(document.createTextNode(lines[k]));
+      }
+      var corner = document.createElement('span');
+      corner.className = 'corner';
+      corner.textContent = meta.corner || ('No. ' + pad2(i + 1));
+      back.appendChild(scribble);
+      back.appendChild(corner);
+
+      var front = document.createElement('span');
+      front.className = 'print-face print-front';
+      var win = document.createElement('span');
+      win.className = 'win';
+      var img = document.createElement('img');
+      img.alt = '';
+      win.appendChild(img);
+      front.appendChild(win);
+
+      inner.appendChild(back);
+      inner.appendChild(front);
+      btn.appendChild(inner);
+      btn.appendChild(pin);
+      row.appendChild(btn);
+
+      btn.addEventListener('click', onPrintClick);
+    }
+  }
+
+  function onPrintClick(ev) {
+    var btn = ev.currentTarget;
+    var idx = parseInt(btn.getAttribute('data-index'), 10);
+    initAudioCtx();
+
+    if (!flipped[idx]) {
+      flipped[idx] = true;
+      flippedCount = flippedCount + 1;
+      loadImage(idx + 1, btn.querySelector('img'));
+      btn.classList.add('flipped');
+      sfxFlip();
+      updateInteriorStatus();
+      window.setTimeout(function () { openDetail('photo', idx); }, 520);
+      return;
+    }
+    openDetail('photo', idx);
+  }
+
+  function updateInteriorStatus() {
+    var status = $('interior-status');
+    if (flippedCount >= CONFIG.imageCount) {
+      if (!sealBroken) { breakSeal(); }
+      status.textContent = CONFIG.statusArmed;
+      status.classList.add('armed');
+    } else {
+      status.textContent = CONFIG.statusMid;
+      status.classList.remove('armed');
+    }
+  }
+
+  function breakSeal() {
+    sealBroken = true;
+    var env = $('envelope');
+    window.setTimeout(function () {
+      env.classList.add('cracked');
+      sfxSeal();
+      window.setTimeout(function () {
+        env.classList.add('armed');
+        $('lock-note').textContent = CONFIG.unsealedLabel;
+      }, 420);
+    }, 560);
+  }
+
+  /* =========================================================
+     RAK BAWAH - PROPERTI
+     ========================================================= */
+  var activeProps = [];
+
+  function buildProps() {
+    var row = $('prop-row');
+    row.innerHTML = '';
+    activeProps = [];
+    var leans = ['2.4deg', '-1.8deg', '1.4deg'];
+
+    for (var i = 0; i < CONFIG.props.length; i++) {
+      var p = CONFIG.props[i];
+      if (p.enabled === false) { continue; }
+      var slot = activeProps.length;
+      activeProps.push(p);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'prop';
+      btn.style.setProperty('--lean', leans[slot % leans.length]);
+      btn.setAttribute('data-prop', String(slot));
+      btn.setAttribute('aria-label', p.label || 'Benda');
+
+      btn.appendChild(buildPropArt(p));
+
+      var lab = document.createElement('span');
+      lab.className = 'prop-label';
+      lab.textContent = p.label || '';
+      btn.appendChild(lab);
+
+      row.appendChild(btn);
+      btn.addEventListener('click', onPropClick);
+    }
+  }
+
+  function buildPropArt(p) {
+    var art = document.createElement('span');
+    if (p.art === 'ticket') {
+      art.className = 'art-ticket';
+      var stub = document.createElement('span');
+      stub.className = 'stub';
+      stub.textContent = p.stubText || 'ADMIT';
+      var body = document.createElement('span');
+      body.className = 'body';
+      body.appendChild(document.createTextNode(p.line1 || ''));
+      body.appendChild(document.createElement('br'));
+      body.appendChild(document.createTextNode(p.line2 || ''));
+      art.appendChild(stub);
+      art.appendChild(body);
+      return art;
+    }
+    if (p.art === 'cassette') {
+      art.className = 'art-cassette';
+      var label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = p.labelText || '';
+      var reels = document.createElement('span');
+      reels.className = 'reels';
+      var r1 = document.createElement('span');
+      r1.className = 'reel';
+      var r2 = document.createElement('span');
+      r2.className = 'reel';
+      reels.appendChild(r1);
+      reels.appendChild(r2);
+      art.appendChild(label);
+      art.appendChild(reels);
+      return art;
+    }
+    art.className = 'art-card';
+    var chip = document.createElement('span');
+    chip.className = 'chip';
+    var who = document.createElement('span');
+    who.className = 'who';
+    who.textContent = p.cardName || (CONFIG.recipientName + ' dan ' + CONFIG.senderName);
+    var since = document.createElement('span');
+    since.className = 'since';
+    since.textContent = p.cardSince || '';
+    art.appendChild(chip);
+    art.appendChild(who);
+    art.appendChild(since);
+    return art;
+  }
+
+  function onPropClick(ev) {
+    var btn = ev.currentTarget;
+    var slot = parseInt(btn.getAttribute('data-prop'), 10);
+    initAudioCtx();
+    btn.classList.add('seen');
+    sfxProp();
+    openDetail('prop', slot);
+  }
+
+  /* =========================================================
+     OVERLAY DETAIL
+     ========================================================= */
+  var detailKind = 'photo';
+  var detailIndex = 0;
+
+  function openDetail(kind, index) {
+    detailKind = kind;
+    detailIndex = index;
+    paintDetail();
+    show($('detail'));
+  }
+
+  function paintDetail() {
+    var visual = $('detail-visual');
+    visual.innerHTML = '';
+    visual.classList.remove('photo');
+    visual.classList.remove('prop');
+
+    if (detailKind === 'photo') {
+      visual.classList.add('photo');
+      var img = document.createElement('img');
+      img.id = 'detail-img';
+      img.alt = '';
+      visual.appendChild(img);
+      loadImage(detailIndex + 1, img);
+
+      var meta = CONFIG.photos[detailIndex] || {};
+      $('detail-kicker').textContent = 'Foto ' + pad2(detailIndex + 1) + ' dari ' + pad2(CONFIG.imageCount);
+      $('detail-title').textContent = meta.title || '';
+      $('detail-body').textContent = meta.caption || '';
+      show($('detail-prev'));
+      show($('detail-next'));
+      return;
+    }
+
+    visual.classList.add('prop');
+    var p = activeProps[detailIndex] || {};
+    var stage = document.createElement('span');
+    stage.className = 'prop-stage';
+    stage.appendChild(buildPropArt(p));
+    visual.appendChild(stage);
+
+    $('detail-kicker').textContent = p.label || 'Benda';
+    $('detail-title').textContent = p.title || '';
+    $('detail-body').textContent = p.body || '';
+    hide($('detail-prev'));
+    hide($('detail-next'));
+  }
+
+  function detailStep(dir) {
+    if (detailKind !== 'photo') { return; }
+    detailIndex = detailIndex + dir;
+    if (detailIndex < 0) { detailIndex = CONFIG.imageCount - 1; }
+    if (detailIndex >= CONFIG.imageCount) { detailIndex = 0; }
+
+    if (!flipped[detailIndex]) {
+      flipped[detailIndex] = true;
+      flippedCount = flippedCount + 1;
+      var prints = $('print-row').querySelectorAll('.print');
+      prints[detailIndex].classList.add('flipped');
+      loadImage(detailIndex + 1, prints[detailIndex].querySelector('img'));
+      updateInteriorStatus();
+    }
+    paintDetail();
+  }
+
+  /* =========================================================
+     AMPLOP DAN SURAT
+     ========================================================= */
+  function onEnvelopeClick() {
+    initAudioCtx();
+    if (!sealBroken) {
+      sfxNope();
+      var env = $('envelope');
+      env.classList.add('shake');
+      window.setTimeout(function () { env.classList.remove('shake'); }, 440);
+      var status = $('interior-status');
+      status.textContent = CONFIG.statusLocked;
+      status.classList.remove('armed');
+      return;
+    }
+    goToPage($('page-letter'));
+    playLetter();
+  }
+
+  var tickerTimer = null;
+  var revealTimers = [];
+
+  function clearLetterTimers() {
+    for (var i = 0; i < revealTimers.length; i++) { window.clearTimeout(revealTimers[i]); }
+    revealTimers = [];
+    if (tickerTimer) { window.clearTimeout(tickerTimer); tickerTimer = null; }
+  }
+
+  function playLetter() {
+    clearLetterTimers();
+    var line = $('letter-line');
+    line.textContent = '';
+    $('sheet-sign').classList.remove('on');
+    $('letter-actions').classList.remove('on');
+
+    var body = $('sheet-body');
+    body.innerHTML = '';
+    var paras = [];
+    for (var i = 0; i < CONFIG.letterParagraphs.length; i++) {
+      var p = document.createElement('p');
+      p.textContent = CONFIG.letterParagraphs[i];
+      body.appendChild(p);
+      paras.push(p);
+    }
+
+    var text = CONFIG.letterTicker.toUpperCase();
+    var pos = 0;
+    function tick() {
+      pos = pos + 1;
+      line.textContent = text.substring(0, pos);
+      if (pos < text.length) {
+        tickerTimer = window.setTimeout(tick, 45);
+      } else {
+        revealParagraphs(paras);
+      }
+    }
+    tick();
+  }
+
+  function revealParagraphs(paras) {
+    for (var i = 0; i < paras.length; i++) {
+      (function (el, delay) {
+        revealTimers.push(window.setTimeout(function () { el.classList.add('on'); }, delay));
+      })(paras[i], 260 + i * 520);
+    }
+    revealTimers.push(window.setTimeout(function () { $('sheet-sign').classList.add('on'); }, 320 + paras.length * 520));
+    revealTimers.push(window.setTimeout(function () { $('letter-actions').classList.add('on'); }, 620 + paras.length * 520));
+  }
+
+  /* =========================================================
+     BINDING
+     ========================================================= */
+  function bind() {
+    $('btn-wake').addEventListener('click', function () {
+      initAudioCtx();
+      startMusic();
+      goToPage($('page-keypad'));
+      setStatus('Masukkan kode');
+      renderLed();
+    });
+
+    $('envelope').addEventListener('click', onEnvelopeClick);
+
+    $('detail-prev').addEventListener('click', function () { detailStep(-1); });
+    $('detail-next').addEventListener('click', function () { detailStep(1); });
+    $('detail-close').addEventListener('click', function () { hide($('detail')); });
+    $('detail').addEventListener('click', function (ev) {
+      if (ev.target === $('detail')) { hide($('detail')); }
+    });
+
+    $('btn-back-interior').addEventListener('click', function () {
+      clearLetterTimers();
+      goToPage($('page-interior'));
+    });
+    $('btn-replay').addEventListener('click', playLetter);
+
+    musicToggle.addEventListener('click', toggleMusic);
+
+    document.addEventListener('keydown', function (ev) {
+      if (!$('detail').classList.contains('hidden')) {
+        if (ev.key === 'Escape') { hide($('detail')); }
+        if (ev.key === 'ArrowLeft') { detailStep(-1); }
+        if (ev.key === 'ArrowRight') { detailStep(1); }
+        return;
+      }
+      if ($('page-keypad').classList.contains('hidden')) { return; }
+      if (ev.key >= '0' && ev.key <= '9') { handleKey(ev.key); flashKey(ev.key); }
+      if (ev.key === 'Enter') { handleKey('OK'); flashKey('OK'); }
+      if (ev.key === 'Backspace' || ev.key === 'Delete') { handleKey('C'); flashKey('C'); }
+    });
+  }
+
+  function flashKey(value) {
+    var keys = $('keypad').querySelectorAll('.key');
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].getAttribute('data-key') === value) {
+        keys[i].classList.add('pressed');
+        (function (el) {
+          window.setTimeout(function () { el.classList.remove('pressed'); }, 120);
+        })(keys[i]);
+      }
+    }
+  }
+
+  /* =========================================================
+     INIT
+     ========================================================= */
+  function init() {
+    paintStaticCopy();
+    buildKeypad();
+    renderLed();
+    buildPrints();
+    buildProps();
+    bind();
+    loadYouTubeApi();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>
